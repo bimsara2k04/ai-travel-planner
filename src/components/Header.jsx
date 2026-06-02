@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Compass, Menu, X, ArrowRight, User } from 'lucide-react';
+import { Compass, Menu, X, ArrowRight, User, Key, Settings } from 'lucide-react';
 
-export default function Header() {
+export default function Header({ apiKey, setApiKey }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mockUser, setMockUser] = useState(null);
+  const [showKeyModal, setShowKeyModal] = useState(false);
+  const [tempKey, setTempKey] = useState(apiKey);
+
+  useEffect(() => {
+    setTempKey(apiKey);
+  }, [apiKey]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,6 +66,20 @@ export default function Header() {
             <a href="#testimonials" className="text-sm font-medium text-slate-300 hover:text-white transition-colors duration-200">
               Reviews
             </a>
+            
+            {/* API Key Status Badge */}
+            <button
+              onClick={() => setShowKeyModal(true)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all duration-300 ${
+                apiKey 
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20' 
+                  : 'bg-amber-500/10 border-amber-500/20 text-amber-400 hover:bg-amber-500/20'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${apiKey ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
+              {apiKey ? 'Gemini Live' : 'Simulated AI'}
+            </button>
+
             <span className="h-4 w-px bg-slate-850"></span>
             
             {mockUser ? (
@@ -125,6 +145,28 @@ export default function Header() {
           >
             Reviews
           </a>
+
+          {/* API Key Status for Mobile */}
+          <div className="px-3 py-1">
+            <button
+              onClick={() => {
+                setShowKeyModal(true);
+                setIsOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-bold transition-all duration-300 ${
+                apiKey 
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                  : 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span className={`h-1.5 w-1.5 rounded-full ${apiKey ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
+                <span>{apiKey ? 'Live Gemini AI Connected' : 'Simulated AI Mode'}</span>
+              </div>
+              <span className="text-xs text-slate-400 font-normal underline hover:text-white">Settings</span>
+            </button>
+          </div>
+
           <hr className="border-slate-900" />
           
           {mockUser ? (
@@ -163,6 +205,97 @@ export default function Header() {
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* API Key Settings Modal */}
+      {showKeyModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
+            onClick={() => setShowKeyModal(false)}
+          ></div>
+          
+          {/* Modal Container */}
+          <div className="relative glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-800 animate-in fade-in zoom-in-95 duration-200">
+            <button 
+              onClick={() => setShowKeyModal(false)}
+              className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900 transition-colors"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                <Compass className="h-5 w-5 text-violet-400 animate-pulse" />
+                Gemini API Key Settings
+              </h3>
+              <p className="text-xs text-slate-450 leading-relaxed">
+                To generate real, unlimited itineraries for any destination globally, enter a Gemini API Key from Google AI Studio.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <label className="text-sm font-semibold text-slate-200">
+                    Gemini API Key
+                  </label>
+                  <a 
+                    href="https://aistudio.google.com/" 
+                    target="_blank" 
+                    rel="noreferrer" 
+                    className="text-xs text-violet-400 hover:underline"
+                  >
+                    Get a free key
+                  </a>
+                </div>
+                <input 
+                  type="password" 
+                  value={tempKey}
+                  onChange={(e) => setTempKey(e.target.value)}
+                  placeholder="AIzaSy..."
+                  className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-white text-sm focus:border-violet-500 focus:outline-none transition-colors"
+                />
+              </div>
+
+              {apiKey ? (
+                <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex gap-2 text-xs text-emerald-400 leading-normal">
+                  <span className="font-bold">✓</span>
+                  <span>Your API key is saved locally in this browser. You are now using live Gemini 1.5 Flash AI!</span>
+                </div>
+              ) : (
+                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl flex gap-2 text-xs text-amber-405 leading-normal">
+                  <span>ℹ</span>
+                  <span>No key saved. The app will run in simulated fallback mode, generating realistic pre-configured mock itineraries.</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => {
+                  setApiKey('');
+                  setTempKey('');
+                  setShowKeyModal(false);
+                }}
+                disabled={!apiKey}
+                className="flex-1 py-3 border border-slate-850 hover:border-slate-800 bg-slate-900/40 hover:bg-slate-900/60 rounded-xl text-xs font-bold text-slate-300 transition-colors disabled:opacity-40 cursor-pointer"
+              >
+                Clear Key
+              </button>
+              <button
+                onClick={() => {
+                  setApiKey(tempKey.trim());
+                  setShowKeyModal(false);
+                }}
+                className="flex-1 gradient-btn py-3 rounded-xl text-xs font-bold transition-all cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </header>
